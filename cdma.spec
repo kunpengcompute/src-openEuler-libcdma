@@ -1,7 +1,7 @@
 Summary: Implementation of CDMA
 Name: libcdma
 Version: 1.0.2
-Release: 1
+Release: 1%{?dist}
 License: MIT
 %global major_version 1
 
@@ -19,7 +19,7 @@ This implementation provides CDMA sending and reception.
 
 %package devel
 Summary:  Implementation of CDMA(UB) - Tools and header files for developers
-Requires: %{name}%{?_isa} = %{version}-%{release}
+Requires: %{name} = %{version}-%{release}
 
 %description devel
 This package is required to develop alternate clients for cdma.
@@ -35,7 +35,7 @@ registering callback functions with the kernel-mode CDMA for post-processing
 asynchronous events.
 
 %prep
-%setup -q -n cdma
+%autosetup -n cdma
 
 %build
 rm -rf build
@@ -58,28 +58,16 @@ cmake --install build --prefix=%{buildroot}/usr
 
 %files
 %{_libdir}/libcdma.so.*
+%license LICENSE
 
 %files devel
 %{_includedir}/cdma_u_lib.h
 %{_includedir}/cdma_abi.h
 %{_libdir}/libcdma.so
+%license LICENSE
 %doc %{_docdir}/ub/%{name}/*
 
 %changelog
-* Wed Dec 24 2025 Zhipeng Lu <luzhipeng8@h-partners.com> - 1.0.2-1
-- add ioctl logs and error codes
-
-* Tue Dec 9 2025 Zhipeng Lu <luzhipeng8@h-partners.com> - 1.0.1-0
-- add version and fix some format and add doc to devel package
-- change the compile command and the usage of so
-
-* Fri Nov 21 2025 Zhipeng Lu <luzhipeng8@h-partners.com> - 1.0-3
-- add cdma_abi.h to devel package
-
-* Mon Nov 17 2025 Zhipeng Lu <luzhipeng8@h-partners.com> - 1.0-2
-- fix wait cqe and unregister ras
-
-* Thu Nov 6 2025 Zhipeng Lu <luzhipeng8@h-partners.com> - 1.0-1
-- Support resource creation and destruction in CDMA
-  user mode, enabling read and write semantic functions
-  for CDMA user mode.
+* Mon May 11 2026 huwentao <wentaohu0417@163.com> - 1.0.2-1
+- [Type] sync
+- [DESC] Init package
