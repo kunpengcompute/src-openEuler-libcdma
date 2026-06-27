@@ -1,12 +1,17 @@
 Summary: Implementation of CDMA
 Name: libcdma
 Version: 1.0.4
-Release: 3
+Release: 4
 License: MIT
 %global major_version 1
 
 Source0: %{name}-%{version}.tar.gz
 Patch1: 0001-ub-libcdma-cdma-debug-ability-enhance.patch
+Patch2: 0002-ub-libcdma-fix-cdma-code-format-issue.patch
+Patch3: 0003-ub-libcdma-improve-README-documentation.patch
+Patch4: 0004-ub-libcdma-fix-some-code-errors-detected-by-AI-in-th.patch
+Patch5: 0005-ub-libcdma-Code-log-specifications.patch
+
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -37,7 +42,7 @@ asynchronous events.
 
 %prep
 %setup -q -n %{name}-%{version}
-%patch -P 1 -p1
+%autopatch -p1
 
 %build
 rm -rf build
@@ -68,6 +73,12 @@ cmake --install build --prefix=%{buildroot}/usr
 %doc %{_docdir}/ub/%{name}/*
 
 %changelog
+* Sat Jun 27 2026 zhaolichang <zhaolichang@huawei.com> - 1.0.4-4
+- ub: libcdma: fix cdma code format issue
+- ub: libcdma: improve README documentation
+- ub: libcdma: fix some code errors detected by AI in the kernel cdma
+- ub: libcdma: Code log specifications
+
 * Thu May 21 2026 Zhipeng Lu <luzhipeng8@h-partners.com> - 1.0.4-3
 - change cdma package and spec file name
 
