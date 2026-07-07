@@ -1,7 +1,7 @@
 Summary: Implementation of CDMA
 Name: libcdma
-Version: 1.0.4
-Release: 4
+Version: 1.0.5
+Release: 1
 License: MIT
 %global major_version 1
 
@@ -66,6 +66,12 @@ cmake --install build --prefix=%{buildroot}/usr
 %doc %{_docdir}/ub/%{name}/*
 
 %changelog
+* Thu Jun 11 2026 Zhipeng Lu <luzhipeng8@h-partners.com> - 1.0.5-1
+- fix some code errors detected by AI and fix log format
+
+* Wed May 27 2026 Jinjie Cui <cuijinjie1@huawei.com> - 1.0.4-5
+- Improve README documentation
+
 * Wed May 20 2026 Zhipeng Lu <luzhipeng8@h-partners.com> - 1.0.4-4
 - change cdma spec file name
 
