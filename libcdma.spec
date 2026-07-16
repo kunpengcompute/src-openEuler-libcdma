@@ -1,11 +1,12 @@
 Summary: Implementation of CDMA
 Name: libcdma
-Version: 1.0.2
-Release: 1%{?dist}
+Version: 1.0.4
+Release: 3%{?dist}
 License: MIT
 %global major_version 1
 
-Source0: libcdma.tar.gz
+Source0: %{name}-%{version}.tar.gz
+Patch1: 0001-ub-libcdma-cdma-debug-ability-enhance.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -35,7 +36,7 @@ registering callback functions with the kernel-mode CDMA for post-processing
 asynchronous events.
 
 %prep
-%autosetup -n cdma
+%autosetup -p1 -n %{name}-%{version}
 
 %build
 rm -rf build
@@ -58,16 +59,14 @@ cmake --install build --prefix=%{buildroot}/usr
 
 %files
 %{_libdir}/libcdma.so.*
-%license LICENSE
 
 %files devel
 %{_includedir}/cdma_u_lib.h
 %{_includedir}/cdma_abi.h
 %{_libdir}/libcdma.so
-%license LICENSE
 %doc %{_docdir}/ub/%{name}/*
 
 %changelog
-* Mon May 11 2026 huwentao <wentaohu0417@163.com> - 1.0.2-1
+* Wed Jul 15 2026 qiushengming <846759657@qq.com> - 1.0.4-3
 - [Type] sync
-- [DESC] Init package
+- [DESC] Package init
