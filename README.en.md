@@ -1,7 +1,7 @@
 # cdma
 
 #### Description
-{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
+An UB entity driver on user space, provide asynchronous read and write for remote memory.
 
 #### Software Architecture
 Software architecture description
