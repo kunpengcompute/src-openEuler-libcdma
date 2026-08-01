@@ -4,41 +4,40 @@ set -euo pipefail
 
 trap 'echo "x 错误发生在第 $LINENO 行，命令：$BASH_COMMAND" >&2' ERR
 
-pkg_name="libcdma"
-pkg_version="1.0"
-orig_tar="${pkg_name}.tar.gz"
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+cd "${script_dir}"
+
+pkg_name=$(dpkg-parsechangelog -l debian/changelog -S Source)
+deb_version=$(dpkg-parsechangelog -l debian/changelog -S Version)
+pkg_version=${deb_version#*:}
+pkg_version=${pkg_version%-*}
+source_archive="${pkg_name}-${pkg_version}.tar.gz"
 source_dir="${pkg_name}-${pkg_version}"
 
-rm -rf "${source_dir}"
+echo "检查构建依赖"
+dpkg-checkbuilddeps debian/control
 
-echo "安装构建依赖..."
-if [ -f "../debian/control" ]; then
-    DEP_PACKAGE=$(dpkg-parsechangelog -S Source 2>/dev/null || echo "${pkg_name}")
-else
-    DEP_PACKAGE="${pkg_name}"
+if [ ! -f "${source_archive}" ]; then
+    echo "未找到源码包：${script_dir}/${source_archive}" >&2
+    exit 1
 fi
+
+rm -rf -- "${source_dir}"
 
 echo "创建源码目录：${source_dir}"
 mkdir -p "${source_dir}"
-pushd "${source_dir}" > /dev/null
 
-echo "解压源码包到当前目录"
-tar -xzf "../${orig_tar}" --strip-components=1
+echo "解压源码包：${source_archive}"
+tar -xzf "${source_archive}" --strip-components=1 -C "${source_dir}"
 
-if [ ! -d "debian" ]; then
-    echo "首次构建：生成 debian 目录结构"
-    dh_make -y -c gpl3 -s -e "your-email@example.com" --createorig
-else
-    echo "debian/ 目录已存在，跳过 dh_make"
-fi
+echo "复制 Debian 配置、源码包和补丁"
+rm -rf -- "${source_dir}/debian"
+cp -a debian "${source_dir}/"
+cp -a "${source_archive}" ./*.patch "${source_dir}/"
 
-if [ -d "../debian" ]; then
-    echo "拷贝自定义 debian 配置"
-    rm -f debian/*.ex debian/*.EX
-    cp -ar ../debian/* ./debian/
-else
-    echo "警告：上次目录未找到 debian/ ，将使用当前 debian/ 目录中的配置"
-fi
+cd "${source_dir}"
 
 echo "开始构建 deb 包"
 dpkg-buildpackage -rfakeroot -us -uc -b
+
+echo "构建完成，deb 包位于：${script_dir}"

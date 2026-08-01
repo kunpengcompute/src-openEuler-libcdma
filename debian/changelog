@@ -1,3 +1,10 @@
+libcdma (1.0.4-3) unstable; urgency=medium
+
+  * Fix Debian build from the source archive.
+  * Apply all libcdma patches during configuration.
+
+ -- Shengming Qiu <qiushengming1@huawei.com>  Sat, 01 Aug 2026 16:09:08 +0800
+
 libcdma (1.0.4-2) unstable; urgency=medium
 
   * cdma debug ability enhance
