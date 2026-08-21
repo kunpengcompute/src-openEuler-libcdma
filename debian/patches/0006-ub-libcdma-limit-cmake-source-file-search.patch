@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: qiushengming <qiushengming1@huawei.com>
+Date: Mon, 24 Aug 2026 15:30:00 +0800
+Subject: [PATCH] ub: libcdma: limit CMake source file search
+
+Avoid compiling C sources from quilt's .pc patch backup directories when
+building directly from the Debian source tree.
+
+---
+ CMakeLists.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bc09b0a..ecbf65a 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -5,6 +5,7 @@ cmake_minimum_required(VERSION 3.5)
+ project(CDMA_SO VERSION ${PROJECT_VERSION} LANGUAGES C CXX)
+ 
+ file(GLOB_RECURSE CDMA_SO_SRC *.c)
++list(FILTER CDMA_SO_SRC EXCLUDE REGEX "/\\.pc/")
+ 
+ add_library(CDMA_SO SHARED ${CDMA_SO_SRC})
+ 
