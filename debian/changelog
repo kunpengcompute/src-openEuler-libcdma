@@ -1,3 +1,12 @@
+libcdma (1.0.4-4) unstable; urgency=medium
+
+  * ub: libcdma: fix cdma code format issue
+  * ub: libcdma: improve README documentation
+  * ub: libcdma: fix some code errors detected by AI in the kernel cdma
+  * ub: libcdma: Code log specifications
+
+ -- qiushengming <qiushengming1@huawei.com>  Mon, 24 Aug 2026 10:59:01 +0800
+
 libcdma (1.0.4-3) unstable; urgency=medium
 
   * Fix Debian build from the source archive.

@@ -11,11 +11,11 @@ Homepage: https://example.com/libcdma
 
 Package: libcdma
 Architecture: arm64
-Depends: ${shlibs:Depends}, ${misc:Depends}, libummu-devel
+Depends: ${shlibs:Depends}, ${misc:Depends}, libummu-dev
 Description: Implementation of CDMA
  This implementation provides CDMA sending and reception.
 
-Package: libcdma-devel
+Package: libcdma-dev
 Section: libdevel
 Architecture: arm64
 Depends: libcdma (= ${binary:Version}), ${misc:Depends}

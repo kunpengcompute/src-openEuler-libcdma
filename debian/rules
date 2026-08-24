@@ -3,43 +3,21 @@
 
 LIBCDMA_VERSION := $(shell dpkg-parsechangelog -S Version | cut -d- -f1)
 ABI_VERSION := 1
-SOURCE_ARCHIVE := $(CURDIR)/libcdma-$(LIBCDMA_VERSION).tar.gz
-SOURCE_DIR := $(CURDIR)/debian/.build-source
-CMAKE_BUILD_DIR := $(CURDIR)/build
-PATCHES := \
-	${CURDIR}/0001-ub-libcdma-cdma-debug-ability-enhance.patch \
-	${CURDIR}/0002-ub-libcdma-fix-cdma-code-format-issue.patch \
-	${CURDIR}/0003-ub-libcdma-improve-README-documentation.patch \
-	${CURDIR}/0004-ub-libcdma-fix-some-code-errors-detected-by-AI-in-th.patch \
-	${CURDIR}/0005-ub-libcdma-Code-log-specifications.patch
+BUILD_DIR := $(CURDIR)/obj-$(DEB_HOST_GNU_TYPE)
 
 %:
-	dh $@ --buildsystem=cmake --builddirectory=$(CMAKE_BUILD_DIR)
+	dh $@ --buildsystem=cmake --builddirectory="$(BUILD_DIR)"
 
 override_dh_auto_configure:
-	test -f "$(SOURCE_ARCHIVE)"
-	rm -rf -- "$(SOURCE_DIR)"
-	mkdir -p "$(SOURCE_DIR)"
-	tar -xzf "$(SOURCE_ARCHIVE)" --strip-components=1 -C "$(SOURCE_DIR)"
-	@for patch in $(PATCHES); do \
-		patch -d "$(SOURCE_DIR)" -p1 < "$$patch" || exit 1; \
-	done
-
 	dh_auto_configure \
-		--sourcedirectory="$(SOURCE_DIR)" \
-		--builddirectory="$(CMAKE_BUILD_DIR)" -- \
+		--builddirectory="$(BUILD_DIR)" -- \
 		-DCMAKE_INSTALL_PREFIX=/usr \
 		-DCMAKE_INSTALL_LIBDIR=lib/$(DEB_HOST_MULTIARCH) \
 		-DPROJECT_VERSION=$(LIBCDMA_VERSION) \
-		-DLIB_SOVERSION=$(ABI_VERSION) \
-		-DCMAKE_BUILD_TYPE=Release
+		-DLIB_SOVERSION=$(ABI_VERSION)
 
 override_dh_auto_clean:
-	dh_auto_clean --buildsystem=cmake --builddirectory="$(CMAKE_BUILD_DIR)"
-	rm -rf -- "$(SOURCE_DIR)"
-
-override_dh_auto_test:
-	:
+	dh_auto_clean --buildsystem=cmake --builddirectory="$(BUILD_DIR)"
 
 override_dh_auto_install:
 	dh_auto_install -- DESTDIR=$(CURDIR)/debian/tmp
@@ -49,3 +27,6 @@ override_dh_auto_install:
 	&& rmdir usr/lib64 \
 	&& cd usr/lib/$(DEB_HOST_MULTIARCH) \
 	&& ln -sf libcdma.so.$(LIBCDMA_VERSION) libcdma.so
+	mkdir -p $(CURDIR)/debian/libcdma-dev/usr/share/doc/libcdma-dev
+	cp $(CURDIR)/README.md $(CURDIR)/doc/* \
+		$(CURDIR)/debian/libcdma-dev/usr/share/doc/libcdma-dev/
