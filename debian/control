@@ -5,7 +5,7 @@ Maintainer: Zhipeng Lu <luzhipeng8@h-partners.com>
 Build-Depends: debhelper-compat (= 13),
                cmake,
                g++,
-               libummu-devel
+               libummu-dev
 Standards-Version: 4.6.2
 Homepage: https://example.com/libcdma
 
