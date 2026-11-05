@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: libcdma
-Source: https://example.com/libcdma
+Source: https://atomgit.com/openeuler/libcdma
 
 Files: *
 Copyright: 2025 Zhipeng Lu <luzhipeng8@h-partners.com>

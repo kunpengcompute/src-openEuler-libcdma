@@ -1,4 +1,4 @@
-libcdma (1.0.4-4) unstable; urgency=medium
+libcdma (1.0.4-4) UNRELEASED; urgency=medium
 
   * ub: libcdma: fix cdma code format issue
   * ub: libcdma: improve README documentation
@@ -7,57 +7,57 @@ libcdma (1.0.4-4) unstable; urgency=medium
 
  -- qiushengming <qiushengming1@huawei.com>  Mon, 24 Aug 2026 10:59:01 +0800
 
-libcdma (1.0.4-3) unstable; urgency=medium
+libcdma (1.0.4-3) UNRELEASED; urgency=medium
 
   * Fix Debian build from the source archive.
   * Apply all libcdma patches during configuration.
 
  -- Shengming Qiu <qiushengming1@huawei.com>  Sat, 01 Aug 2026 16:09:08 +0800
 
-libcdma (1.0.4-2) unstable; urgency=medium
+libcdma (1.0.4-2) UNRELEASED; urgency=medium
 
   * cdma debug ability enhance
 
  -- Zhipeng Lu <luzhipeng8@h-partners.com>  Tue, 10 Mar 2026 15:34:45 +0800
 
-libcdma (1.0.4-1) unstable; urgency=medium
+libcdma (1.0.4-1) UNRELEASED; urgency=medium
 
   * rollback libcdma.tar.gz
 
  -- Zhipeng Lu <luzhipeng8@h-partners.com>  Tue, 10 Mar 2026 00:00:00 +0800
 
-libcdma (1.0.3-1) unstable; urgency=medium
+libcdma (1.0.3-1) UNRELEASED; urgency=medium
 
   * Sync bugfix patch to SP3
 
  -- Zhipeng Lu <luzhipeng8@h-partners.com>  Mon, 09 Mar 2026 00:00:00 +0800
 
-libcdma (1.0.2-1) unstable; urgency=medium
+libcdma (1.0.2-1) UNRELEASED; urgency=medium
 
   * Add ioctl logs and error codes
 
  -- Zhipeng Lu <luzhipeng8@h-partners.com>  Wed, 24 Dec 2025 00:00:00 +0800
 
-libcdma (1.0.1-1) unstable; urgency=medium
+libcdma (1.0.1-1) UNRELEASED; urgency=medium
 
   * Add version and fix some format and add doc to devel package
   * Change the compile command and the usage of so
 
  -- Zhipeng Lu <luzhipeng8@h-partners.com>  Tue, 09 Dec 2025 00:00:00 +0800
 
-libcdma (1.0-3) unstable; urgency=medium
+libcdma (1.0-3) UNRELEASED; urgency=medium
 
   * Add cdma_abi.h to devel package
 
  -- Zhipeng Lu <luzhipeng8@h-partners.com>  Fri, 21 Nov 2025 00:00:00 +0800
 
-libcdma (1.0-2) unstable; urgency=medium
+libcdma (1.0-2) UNRELEASED; urgency=medium
 
   * Fix wait cqe and unregister ras
 
  -- Zhipeng Lu <luzhipeng8@h-partners.com>  Mon, 17 Nov 2025 00:00:00 +0800
 
-libcdma (1.0-1) unstable; urgency=medium
+libcdma (1.0-1) UNRELEASED; urgency=medium
 
   * Support resource creation and destruction in CDMA user mode,
     enabling read and write semantic functions for CDMA user mode.

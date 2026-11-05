@@ -7,7 +7,7 @@ Build-Depends: debhelper-compat (= 13),
                g++,
                libummu-dev
 Standards-Version: 4.6.2
-Homepage: https://example.com/libcdma
+Homepage: https://atomgit.com/openeuler/libcdma
 
 Package: libcdma
 Architecture: arm64
