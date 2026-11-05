@@ -1,3 +1,10 @@
+libcdma (1.0.4-5) UNRELEASED; urgency=medium
+
+  * Mark changelog entries as UNRELEASED
+  * Replace the placeholder homepage with the official libcdma repository URL
+
+ -- qiushengming <qiushengming1@huawei.com>  Thu, 5 Nov 2026 16:20:01 +0800
+
 libcdma (1.0.4-4) UNRELEASED; urgency=medium
 
   * ub: libcdma: fix cdma code format issue
