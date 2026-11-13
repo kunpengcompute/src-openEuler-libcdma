@@ -1,12 +1,16 @@
 Summary: Implementation of CDMA
 Name: libcdma
 Version: 1.0.4
-Release: 3%{?dist}
+Release: 4%{?dist}
 License: MIT
 %global major_version 1
 
 Source0: %{name}-%{version}.tar.gz
 Patch1: 0001-ub-libcdma-cdma-debug-ability-enhance.patch
+Patch2: 0002-ub-libcdma-fix-cdma-code-format-issue.patch
+Patch3: 0003-ub-libcdma-improve-README-documentation.patch
+Patch4: 0004-ub-libcdma-fix-some-code-errors-detected-by-AI-in-th.patch
+Patch5: 0005-ub-libcdma-Code-log-specifications.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -67,6 +71,10 @@ cmake --install build --prefix=%{buildroot}/usr
 %doc %{_docdir}/ub/%{name}/*
 
 %changelog
+* Fri Nov 13 2026 Zhou Haoran <zhouhaoran30@huawei.com> - 1.0.4-4
+- [Type] sync
+- [DESC] synchronize version to opencloudos repository
+
 * Wed Jul 15 2026 qiushengming <846759657@qq.com> - 1.0.4-3
 - [Type] sync
 - [DESC] Package init
