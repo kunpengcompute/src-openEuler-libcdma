@@ -1,0 +1,852 @@
+From 1e803083a97d63f7f048b2be6152d5e29745bff7 Mon Sep 17 00:00:00 2001
+From: Zhipeng Lu <luzhipeng8@h-partners.com>
+Date: Wed, 8 Apr 2026 13:22:52 +0800
+Subject: [PATCH 3/6] ub: libcdma: fix cdma code format issue
+
+driver inclusion
+category: bugfix
+bugzilla: https://atomgit.com/openeuler/cdma/issues/8
+CVE: NA
+
+-----------------------------------------------------------
+
+fix cdma code format issue
+
+Signed-off-by: Zhipeng Lu <luzhipeng8@h-partners.com>
+---
+ cdma_u_cmd.c         |  21 ++++---
+ cdma_u_common.h      |   3 +-
+ cdma_u_context.c     |   4 +-
+ cdma_u_db.c          |   2 +-
+ cdma_u_device.c      |  25 +++-----
+ cdma_u_event.c       |   6 +-
+ cdma_u_jfc.c         | 129 ++++++++++++++++++++-------------------
+ cdma_u_jfs.c         | 140 +++++++++++++++++++++++--------------------
+ cdma_u_lib.c         |   1 +
+ cdma_u_log.c         |   5 +-
+ cdma_u_queue.c       |   8 +--
+ cdma_u_segment.c     |  11 ++--
+ cdma_u_types.h       |  16 ++---
+ include/cdma_u_lib.h |   8 ++-
+ 14 files changed, 196 insertions(+), 183 deletions(-)
+
+diff --git a/cdma_u_cmd.c b/cdma_u_cmd.c
+index 22bac37..4fb9324 100644
+--- a/cdma_u_cmd.c
++++ b/cdma_u_cmd.c
+@@ -237,8 +237,8 @@ int cdma_cmd_create_jfce(struct dma_context *ctx, dma_jfce_t *jfce)
+ 
+ 	ret = ioctl(ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret != 0) {
+-		CDMA_LOG_ERR("ioctl execute create jfce failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl execute create jfce, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 		return ret;
+ 	}
+ 
+@@ -281,8 +281,8 @@ int cdma_cmd_create_ctp(struct dma_context *ctx, struct dma_tp *ctp,
+ 
+ 	ret = ioctl(ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret != 0) {
+-		CDMA_LOG_ERR("ioctl execute create ctp failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl execute create ctp, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 		return ret;
+ 	}
+ 
+@@ -315,8 +315,8 @@ int cdma_cmd_delete_ctp(struct dma_tp *ctp)
+ 
+ 	ret = ioctl(ctp->dma_ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret != 0) {
+-		CDMA_LOG_ERR("ioctl execute delete ctp failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl execute delete ctp, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 		return ret;
+ 	}
+ 
+@@ -373,8 +373,8 @@ int cdma_u_cmd_create_jfs(struct dma_context *ctx, struct dma_jfs *jfs,
+ 
+ 	ret = ioctl(ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret != 0) {
+-		CDMA_LOG_ERR("ioctl execute create jfs failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl execute create jfs, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 		return ret;
+ 	}
+ 
+@@ -404,11 +404,10 @@ int cdma_u_cmd_delete_jfs(struct dma_jfs *jfs)
+ 
+ 	ret = ioctl(jfs->dma_ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret != 0) {
+-		CDMA_LOG_ERR("ioctl execute delete jfs failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl execute delete jfs, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 		return ret;
+ 	}
+ 
+ 	return 0;
+ }
+-
+diff --git a/cdma_u_common.h b/cdma_u_common.h
+index 2313b07..51fdf55 100644
+--- a/cdma_u_common.h
++++ b/cdma_u_common.h
+@@ -200,7 +200,8 @@ static inline off_t get_mmap_offset(uint32_t idx, int page_size, uint32_t cmd)
+ 	return offset * page_size;
+ }
+ 
+-static inline void *cdma_update_ptr(uint8_t *ptr, uint32_t inc, uint8_t *qbuf, uint8_t *qbuf_end)
++static inline void *cdma_update_ptr(uint8_t *ptr, uint32_t inc, uint8_t *qbuf,
++				    uint8_t *qbuf_end)
+ {
+ 	return ((ptr + inc) < qbuf_end) ?
+ 		(ptr + inc) : (qbuf + (ptr + inc - qbuf_end));
+diff --git a/cdma_u_context.c b/cdma_u_context.c
+index dea6575..cea1737 100644
+--- a/cdma_u_context.c
++++ b/cdma_u_context.c
+@@ -43,7 +43,7 @@ static int cdma_create_kernel_context(struct cdma_u_context *u_ctx)
+ 
+ 	ret = ioctl(u_ctx->dma_ctx.dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret != 0) {
+-		CDMA_LOG_ERR("ioctl cdma create kernel ctx failed, ret = %d, errno = %d, cmd = %u.\n",
++		CDMA_LOG_ERR("ioctl cdma create kernel ctx, ret = %d %d, cmd = %u.\n",
+ 			     ret, errno, hdr.command);
+ 		return ret;
+ 	}
+@@ -70,7 +70,7 @@ static void cdma_delete_kernel_context(struct cdma_u_context *u_ctx)
+ 
+ 	ret = ioctl(u_ctx->dma_ctx.dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret != 0) {
+-		CDMA_LOG_ERR("ioctl cdma delete kernel ctx failed, ret = %d, errno = %d, cmd = %u.\n",
++		CDMA_LOG_ERR("ioctl cdma delete kernel ctx, ret = %d %d, cmd = %u.\n",
+ 			     ret, errno, hdr.command);
+ 		return;
+ 	}
+diff --git a/cdma_u_db.c b/cdma_u_db.c
+index 51e110f..7135f2d 100644
+--- a/cdma_u_db.c
++++ b/cdma_u_db.c
+@@ -128,8 +128,8 @@ static void cdma_bitmap_free_idx(uint64_t *bitmap, uint32_t bitmap_cnt,
+ void *cdma_u_alloc_sw_db(struct cdma_u_context *ctx)
+ {
+ 	struct cdma_u_db_page *db_page;
++	uint32_t npos = 0;
+ 	void *db = NULL;
+-	uint32_t npos;
+ 
+ 	pthread_mutex_lock(&ctx->page_mutex);
+ 	for (db_page = ctx->page; db_page != NULL; db_page = db_page->next) {
+diff --git a/cdma_u_device.c b/cdma_u_device.c
+index 4aad209..1b0c587 100644
+--- a/cdma_u_device.c
++++ b/cdma_u_device.c
+@@ -59,11 +59,8 @@ static uint32_t cdma_get_devs_num(void)
+ 	DIR *cdev_dir;
+ 
+ 	cdev_dir = opendir(CDMA_CDEV_PATH);
+-	if (cdev_dir == NULL) {
+-		CDMA_LOG_ERR("cdma open dir %s failed, errno = %d.\n", CDMA_CDEV_PATH,
+-			     errno);
++	if (cdev_dir == NULL)
+ 		return 0;
+-	}
+ 
+ 	while ((dent = readdir(cdev_dir)) != NULL) {
+ 		if (dent->d_name[0] == '.')
+@@ -98,8 +95,7 @@ static bool cdma_find_seid_in_eus(struct dma_device *dev,
+ 
+ 	for (i = 0; i < dev->attr.eu_num; i++) {
+ 		eus = &dev->attr.eus[i];
+-		if (eus->eid.dw0 == eid->dw0 && eus->eid.dw1 == eid->dw1 &&
+-		    eus->eid.dw2 == eid->dw2 && eus->eid.dw3 == eid->dw3) {
++		if (memcmp(&eus->eid, eid, sizeof(*eid)) == 0) {
+ 			memcpy(eu, eus, sizeof(*eus));
+ 			return true;
+ 		}
+@@ -135,7 +131,7 @@ static int cdma_query_device_info(struct dma_device *dev)
+ 
+ 	ret = ioctl(dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret) {
+-		CDMA_LOG_ERR("ioctl cdma query device info failed, ret = %d, errno = %d, cmd = %u.\n",
++		CDMA_LOG_ERR("ioctl cdma query device info, ret = %d %d, cmd = %u.\n",
+ 			     ret, errno, hdr.command);
+ 		return ret;
+ 	}
+@@ -172,17 +168,12 @@ struct dma_device *cdma_get_device_list(uint32_t *num_devices)
+ 	int ret;
+ 
+ 	*num_devices = cdma_get_devs_num();
+-	if (*num_devices == 0) {
+-		CDMA_LOG_ERR("cdma device num is 0.\n");
++	if (*num_devices == 0)
+ 		return NULL;
+-	}
+ 
+ 	cdev_dir = opendir(CDMA_CDEV_PATH);
+-	if (cdev_dir == NULL) {
+-		CDMA_LOG_ERR("cdma open dir %s failed, errno = %d.\n", CDMA_CDEV_PATH,
+-			     errno);
++	if (cdev_dir == NULL)
+ 		return NULL;
+-	}
+ 
+ 	dev_list = (struct dma_device *)calloc(*num_devices, sizeof(*dev_list));
+ 	if (dev_list == NULL) {
+@@ -194,12 +185,14 @@ struct dma_device *cdma_get_device_list(uint32_t *num_devices)
+ 		if (dent->d_name[0] == '.')
+ 			continue;
+ 
+-		(void)snprintf(cdev_path, sizeof(cdev_path), "%s/%s", CDMA_CDEV_PATH, dent->d_name);
++		(void)snprintf(cdev_path, sizeof(cdev_path), "%s/%s", CDMA_CDEV_PATH,
++			       dent->d_name);
+ 		dev_list[i].fd = cdma_open_cdev(cdev_path);
+ 		if (dev_list[i].fd < 0)
+ 			continue;
+ 
+-		(void)strncpy(dev_list[i].name, dent->d_name, CDMA_MAX_DEV_NAME_LEN - 1);
++		(void)strncpy(dev_list[i].name, dent->d_name,
++			      CDMA_MAX_DEV_NAME_LEN - 1);
+ 		ret = cdma_query_device_info(&dev_list[i]);
+ 		if (ret) {
+ 			close(dev_list[i].fd);
+diff --git a/cdma_u_event.c b/cdma_u_event.c
+index c6822c1..58ec18d 100644
+--- a/cdma_u_event.c
++++ b/cdma_u_event.c
+@@ -36,8 +36,7 @@ static int cdma_cmd_get_async_event(struct cdma_u_context *u_ctx,
+ 	} else if (fds.revents == POLLIN) {
+ 		ret = ioctl(u_ctx->async_fd, CDMA_CMD_GET_ASYNC_EVENT, &ret_aeqe);
+ 		if (ret != 0) {
+-			CDMA_LOG_ERR("get async event ioctl failed, ret = %d, errno = %d.\n",
+-				     ret, errno);
++			CDMA_LOG_ERR("get async event ioctl, ret = %d %d.\n", ret, errno);
+ 			return ret;
+ 		}
+ 
+@@ -56,7 +55,8 @@ static int cdma_cmd_get_async_event(struct cdma_u_context *u_ctx,
+ 			return -EFAULT;
+ 		}
+ 
+-		CDMA_LOG_INFO("get async event successfully, ae type: %u.\n", ret_aeqe.event_type);
++		CDMA_LOG_INFO("get async event successfully, ae type: %u.\n",
++			      ret_aeqe.event_type);
+ 		arg->ctx = &u_ctx->dma_ctx;
+ 		arg->event_type = ret_aeqe.event_type;
+ 	} else if (fds.revents == POLLERR) {
+diff --git a/cdma_u_jfc.c b/cdma_u_jfc.c
+index ce0bbd2..17e5fe8 100644
+--- a/cdma_u_jfc.c
++++ b/cdma_u_jfc.c
+@@ -16,7 +16,8 @@ static int cdma_u_check_jfc_cfg(struct dma_context *ctx, dma_jfc_cfg_t *cfg)
+ {
+ 	struct cdma_device_cap *cap;
+ 
+-	if (ctx == NULL || ctx->dma_dev == NULL || cfg == NULL || cfg->jfce == NULL) {
++	if (ctx == NULL || ctx->dma_dev == NULL || cfg == NULL ||
++	    cfg->jfce == NULL) {
+ 		CDMA_LOG_ERR("jfc ctx or cfg is null.\n");
+ 		return -EINVAL;
+ 	}
+@@ -69,7 +70,8 @@ static void cdma_u_free_jfc_buf(struct cdma_u_context *cdma_ctx,
+ 	cdma_u_free_queue_buf(&cdma_jfc->cq);
+ }
+ 
+-static inline void cdma_ack_event_init(pthread_mutex_t *mutex, pthread_cond_t *cond,
++static inline void cdma_ack_event_init(pthread_mutex_t *mutex,
++				       pthread_cond_t *cond,
+ 				       uint32_t *events_acked)
+ {
+ 	*events_acked = 0;
+@@ -78,7 +80,8 @@ static inline void cdma_ack_event_init(pthread_mutex_t *mutex, pthread_cond_t *c
+ }
+ 
+ static void cdma_fill_jfc(dma_jfc_t *jfc, struct dma_context *ctx,
+-			  dma_jfc_cfg_t *cfg, struct cdma_cmd_create_jfc_args *arg)
++			  dma_jfc_cfg_t *cfg,
++			  struct cdma_cmd_create_jfc_args *arg)
+ {
+ 	jfc->jfc_id = arg->out.id;
+ 	jfc->handle = arg->out.handle;
+@@ -121,8 +124,8 @@ static int cdma_cmd_create_jfc(struct dma_context *ctx, struct cdma_u_jfc *jfc,
+ 
+ 	ret = ioctl(ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret != 0) {
+-		CDMA_LOG_ERR("ioctl in create jfc failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl in create jfc, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 		return ret;
+ 	}
+ 
+@@ -151,8 +154,8 @@ static int cdma_cmd_delete_jfc(struct dma_jfc *jfc)
+ 
+ 	ret = ioctl(jfc->dma_ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret != 0) {
+-		CDMA_LOG_ERR("ioctl in cdma_delete_jfc failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl in cdma_delete_jfc, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 		return ret;
+ 	}
+ 
+@@ -209,7 +212,8 @@ struct cdma_cqe_status {
+ 	enum dma_cr_status cr_status;
+ };
+ 
+-	static const struct cdma_cqe_status map[CDMA_CQE_STATUS_NUM][CDMA_CQE_SUB_STATUS_NUM] = {
++	static const struct cdma_cqe_status
++		map[CDMA_CQE_STATUS_NUM][CDMA_CQE_SUB_STATUS_NUM] = {
+ 		{{true, DMA_CR_SUCCESS},
+ 		 {false, DMA_CR_SUCCESS},
+ 		 {false, DMA_CR_SUCCESS},
+@@ -246,8 +250,9 @@ struct cdma_cqe_status {
+ 		 {false, DMA_CR_SUCCESS},
+ 		 {false, DMA_CR_SUCCESS}}};
+ 
+-	if ((src_status < CDMA_CQE_STATUS_NUM) && (substatus < CDMA_CQE_SUB_STATUS_NUM) &&
+-		map[src_status][substatus].is_valid) {
++	if ((src_status < CDMA_CQE_STATUS_NUM) &&
++	    (substatus < CDMA_CQE_SUB_STATUS_NUM) &&
++	    map[src_status][substatus].is_valid) {
+ 		*cr_status = map[src_status][substatus].cr_status;
+ 		return JFC_OK;
+ 	}
+@@ -327,7 +332,8 @@ static enum jfc_poll_state cdma_u_poll_one(struct cdma_u_jfc *cdma_jfc,
+ 		return JFC_POLL_ERR;
+ 
+ 	status = cr->status;
+-	if (status == DMA_CR_WR_FLUSH_ERR_DONE || status == DMA_CR_WR_SUSPEND_DONE) {
++	if (status == DMA_CR_WR_FLUSH_ERR_DONE ||
++	    status == DMA_CR_WR_SUSPEND_DONE) {
+ 		CDMA_LOG_INFO("poll cr flush/suspend done, jfc_id = %u, status = %u.\n",
+ 			       cdma_jfc->base.jfc_id, status);
+ 		return JFC_EMPTY;
+@@ -346,8 +352,7 @@ static int cdma_cmd_wait_jfc(int jfce_fd, uint32_t jfc_cnt, int time_out)
+ 
+ 	ret = ioctl(jfce_fd, CDMA_CMD_WAIT_JFC, &arg);
+ 	if (ret) {
+-		CDMA_LOG_ERR("wait jfc ioctl failed, ret = %d, errno = %d.\n",
+-			     ret, errno);
++		CDMA_LOG_ERR("wait jfc ioctl, ret = %d %d.\n", ret, errno);
+ 		return -EFAULT;
+ 	}
+ 
+@@ -474,55 +479,6 @@ dma_status cdma_u_delete_jfc(dma_jfc_t *jfc)
+ 	return DMA_STATUS_OK;
+ }
+ 
+-void cdma_u_clean_jfc(dma_jfc_t *jfc, uint32_t jetty_id)
+-{
+-	struct cdma_u_jetty_queue *cq;
+-	struct cdma_u_jfc *cdma_jfc;
+-	struct cdma_u_jfc_cqe *dest;
+-	struct cdma_u_jfc_cqe *cqe;
+-	uint32_t nfreed = 0;
+-	uint32_t local_id;
+-	uint8_t owner_bit;
+-	uint32_t pi;
+-
+-	if (jfc == NULL) {
+-		CDMA_LOG_ERR("invalid parameter.\n");
+-		return;
+-	}
+-
+-	cdma_jfc = to_cdma_u_jfc(jfc);
+-	cq = &cdma_jfc->cq;
+-	(void)pthread_spin_lock(&cq->lock);
+-
+-	for (pi = cq->ci; cdma_u_get_next_cqe(cdma_jfc, pi) != NULL; ++pi) {
+-		if (pi > cq->ci + cq->baseblk_cnt)
+-			break;
+-	}
+-
+-	while (((int) --pi - (int)cq->ci) >= 0) {
+-		cqe = (struct cdma_u_jfc_cqe *)cdma_u_get_buf_entry(cq, pi);
+-		cdma_from_device_barrier();
+-		local_id = cqe->local_num_h << CDMA_SRC_IDX_SHIFT | cqe->local_num_l;
+-		if (local_id == jetty_id) {
+-			++nfreed;
+-		} else if (!!nfreed) {
+-			dest = (struct cdma_u_jfc_cqe *)cdma_u_get_buf_entry(cq, pi + nfreed);
+-			cdma_from_device_barrier();
+-			owner_bit = dest->owner;
+-			*dest = *cqe;
+-			dest->owner = owner_bit;
+-		}
+-	}
+-
+-	if (!!nfreed) {
+-		cq->ci += nfreed;
+-		cdma_to_device_barrier();
+-		*cdma_jfc->sw_db = cq->ci & (uint32_t)CDMA_JFC_DB_CI_IDX_M;
+-	}
+-
+-	(void)pthread_spin_unlock(&cq->lock);
+-}
+-
+ int cdma_u_poll_jfc(dma_jfc_t *jfc, uint32_t cr_cnt, struct dma_cr *cr)
+ {
+ 	enum jfc_poll_state ret = JFC_OK;
+@@ -602,3 +558,52 @@ dma_status cdma_u_rearm_jfc(dma_jfc_t *jfc, bool solicited_only)
+ 
+ 	return DMA_STATUS_OK;
+ }
++
++void cdma_u_clean_jfc(dma_jfc_t *jfc, uint32_t jetty_id)
++{
++	struct cdma_u_jetty_queue *cq;
++	struct cdma_u_jfc *cdma_jfc;
++	struct cdma_u_jfc_cqe *dest;
++	struct cdma_u_jfc_cqe *cqe;
++	uint32_t nfreed = 0;
++	uint32_t local_id;
++	uint8_t owner_bit;
++	uint32_t pi;
++
++	if (jfc == NULL) {
++		CDMA_LOG_ERR("invalid parameter.\n");
++		return;
++	}
++
++	cdma_jfc = to_cdma_u_jfc(jfc);
++	cq = &cdma_jfc->cq;
++	(void)pthread_spin_lock(&cq->lock);
++
++	for (pi = cq->ci; cdma_u_get_next_cqe(cdma_jfc, pi) != NULL; ++pi) {
++		if (pi > cq->ci + cq->baseblk_cnt)
++			break;
++	}
++
++	while (((int) --pi - (int)cq->ci) >= 0) {
++		cqe = (struct cdma_u_jfc_cqe *)cdma_u_get_buf_entry(cq, pi);
++		cdma_from_device_barrier();
++		local_id = cqe->local_num_h << CDMA_SRC_IDX_SHIFT | cqe->local_num_l;
++		if (local_id == jetty_id) {
++			++nfreed;
++		} else if (!!nfreed) {
++			dest = (struct cdma_u_jfc_cqe *)cdma_u_get_buf_entry(cq, pi + nfreed);
++			cdma_from_device_barrier();
++			owner_bit = dest->owner;
++			*dest = *cqe;
++			dest->owner = owner_bit;
++		}
++	}
++
++	if (!!nfreed) {
++		cq->ci += nfreed;
++		cdma_to_device_barrier();
++		*cdma_jfc->sw_db = cq->ci & (uint32_t)CDMA_JFC_DB_CI_IDX_M;
++	}
++
++	(void)pthread_spin_unlock(&cq->lock);
++}
+diff --git a/cdma_u_jfs.c b/cdma_u_jfs.c
+index 2c5dc94..57a63a6 100644
+--- a/cdma_u_jfs.c
++++ b/cdma_u_jfs.c
+@@ -209,6 +209,24 @@ static uint8_t cdma_parse_jfs_opcode(dma_wr_opcode_t opcode)
+ 	}
+ }
+ 
++static bool cdma_check_sge_num(uint8_t opcode, struct cdma_u_jetty_queue *sq,
++			       dma_jfs_wr_t *wr)
++{
++	switch (opcode) {
++	case CDMA_OPCODE_CAS:
++	case CDMA_OPCODE_FAA:
++		return sq->max_sge_num == 0;
++	case CDMA_OPCODE_READ:
++		return (wr->rw.dst.num_sge > CDMA_JFS_MAX_SGE_READ) ||
++				(wr->rw.dst.num_sge > sq->max_sge_num);
++	case CDMA_OPCODE_WRITE_WITH_NOTIFY:
++		return (wr->rw.src.num_sge > CDMA_JFS_MAX_SGE_NOTIFY) ||
++				(wr->rw.src.num_sge > sq->max_sge_num);
++	default:
++		return wr->rw.src.num_sge > sq->max_sge_num;
++	}
++}
++
+ static inline uint32_t cdma_get_ctl_len(uint8_t opcode)
+ {
+ 	if (opcode == CDMA_WR_OPC_WRITE_NOTIFY)
+@@ -252,7 +270,6 @@ static int cdma_u_fill_write_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl,
+ 	dma_sge_t *sge_info;
+ 
+ 	sge = (struct cdma_wqe_sge *)((char *)wqe_ctl + cdma_get_ctl_len(wr->opcode));
+-
+ 	if (cdma_fill_multi_sge(wqe_ctl, wr, sge)) {
+ 		CDMA_LOG_ERR("cdma fill sw sge invalid.\n");
+ 		return -EINVAL;
+@@ -264,9 +281,11 @@ static int cdma_u_fill_write_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl,
+ 	wqe_ctl->token_en = sge_info->seg.token_value_valid;
+ 	wqe_ctl->rmt_token_value = sge_info->seg.token_value;
+ 	wqe_ctl->target_hint = wr->rw.target_hint;
+-	wqe_ctl->rmt_addr_l_or_tid = sge_info->addr & (uint32_t)SQE_CTL_RMA_ADDR_BIT;
+-	wqe_ctl->rmt_addr_h_or_tval = (sge_info->addr >> (uint32_t)SQE_CTL_RMA_ADDR_OFFSET) &
+-				      (uint32_t)SQE_CTL_RMA_ADDR_BIT;
++	wqe_ctl->rmt_addr_l_or_tid =
++		sge_info->addr & (uint32_t)SQE_CTL_RMA_ADDR_BIT;
++	wqe_ctl->rmt_addr_h_or_tval =
++		(sge_info->addr >> (uint32_t)SQE_CTL_RMA_ADDR_OFFSET) &
++		(uint32_t)SQE_CTL_RMA_ADDR_BIT;
+ 
+ 	if (wr->opcode == CDMA_WR_OPC_WRITE_NOTIFY) {
+ 		token_info = (struct cdma_token_info *)((char *)wqe_ctl +
+@@ -283,7 +302,8 @@ static int cdma_u_fill_write_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl,
+ 	return 0;
+ }
+ 
+-static int cdma_u_fill_read_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl, dma_jfs_wr_t *wr)
++static int cdma_u_fill_read_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl,
++				dma_jfs_wr_t *wr)
+ {
+ 	struct cdma_wqe_sge *sge;
+ 	uint32_t sge_num = 0;
+@@ -309,54 +329,11 @@ static int cdma_u_fill_read_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl, dma_jfs_wr_t *
+ 	wqe_ctl->toid = sge_info->seg.tid;
+ 	wqe_ctl->token_en = sge_info->seg.token_value_valid;
+ 	wqe_ctl->rmt_token_value = sge_info->seg.token_value;
+-	wqe_ctl->rmt_addr_l_or_tid = sge_info->addr & (uint32_t)SQE_CTL_RMA_ADDR_BIT;
+-	wqe_ctl->rmt_addr_h_or_tval = (sge_info->addr >> (uint32_t)SQE_CTL_RMA_ADDR_OFFSET) &
+-				      (uint32_t)SQE_CTL_RMA_ADDR_BIT;
+-
+-	return 0;
+-}
+-
+-static bool cdma_check_sge_num(uint8_t opcode, struct cdma_u_jetty_queue *sq,
+-			       dma_jfs_wr_t *wr)
+-{
+-	switch (opcode) {
+-	case CDMA_OPCODE_CAS:
+-	case CDMA_OPCODE_FAA:
+-		return sq->max_sge_num == 0;
+-	case CDMA_OPCODE_READ:
+-		return (wr->rw.dst.num_sge > CDMA_JFS_MAX_SGE_READ) ||
+-				(wr->rw.dst.num_sge > sq->max_sge_num);
+-	case CDMA_OPCODE_WRITE_WITH_NOTIFY:
+-		return (wr->rw.src.num_sge > CDMA_JFS_MAX_SGE_NOTIFY) ||
+-				(wr->rw.src.num_sge > sq->max_sge_num);
+-	default:
+-		return wr->rw.src.num_sge > sq->max_sge_num;
+-	}
+-}
+-
+-static inline bool check_sq_overflow(struct cdma_u_jetty_queue *sq,
+-				     uint32_t wqebb_cnt)
+-{
+-	return (sq->pi - sq->ci + wqebb_cnt) > sq->baseblk_cnt;
+-}
+-
+-static int cdma_copy_to_sq(struct cdma_u_jetty_queue *sq, uint32_t wqebb_cnt,
+-			   struct cdma_jfs_wqebb *tmp_sq)
+-{
+-	uint32_t remain = sq->baseblk_cnt - (sq->pi & sq->baseblk_mask);
+-	uint32_t tail_cnt;
+-	uint32_t head_cnt;
+-
+-	if (check_sq_overflow(sq, wqebb_cnt))
+-		return -ENOMEM;
+-
+-	tail_cnt = remain > wqebb_cnt ? wqebb_cnt : remain;
+-	head_cnt = wqebb_cnt - tail_cnt;
+-
+-	memcpy(sq->qbuf_curr, tmp_sq, tail_cnt * sizeof(*tmp_sq));
+-
+-	if (head_cnt)
+-		memcpy(sq->qbuf, tmp_sq + tail_cnt, head_cnt * sizeof(*tmp_sq));
++	wqe_ctl->rmt_addr_l_or_tid =
++		sge_info->addr & (uint32_t)SQE_CTL_RMA_ADDR_BIT;
++	wqe_ctl->rmt_addr_h_or_tval =
++		(sge_info->addr >> (uint32_t)SQE_CTL_RMA_ADDR_OFFSET) &
++		(uint32_t)SQE_CTL_RMA_ADDR_BIT;
+ 
+ 	return 0;
+ }
+@@ -373,7 +350,8 @@ static inline bool cdma_check_atomic_len(uint32_t len, uint8_t opcode)
+ 	return false;
+ }
+ 
+-static int cdma_u_fill_cas_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl, dma_jfs_wr_t *wr)
++static int cdma_u_fill_cas_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl,
++			       dma_jfs_wr_t *wr)
+ {
+ 	struct cdma_wqe_sge *sge;
+ 	dma_sge_t *sge_info;
+@@ -394,9 +372,11 @@ static int cdma_u_fill_cas_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl, dma_jfs_wr_t *w
+ 	wqe_ctl->toid = sge_info->seg.tid;
+ 	wqe_ctl->token_en = sge_info->seg.token_value_valid;
+ 	wqe_ctl->rmt_token_value = sge_info->seg.token_value;
+-	wqe_ctl->rmt_addr_l_or_tid = sge_info->addr & (uint32_t)SQE_CTL_RMA_ADDR_BIT;
+-	wqe_ctl->rmt_addr_h_or_tval = (sge_info->addr >> (uint32_t)SQE_CTL_RMA_ADDR_OFFSET) &
+-								  (uint32_t)SQE_CTL_RMA_ADDR_BIT;
++	wqe_ctl->rmt_addr_l_or_tid =
++		sge_info->addr & (uint32_t)SQE_CTL_RMA_ADDR_BIT;
++	wqe_ctl->rmt_addr_h_or_tval =
++		(sge_info->addr >> (uint32_t)SQE_CTL_RMA_ADDR_OFFSET) &
++		(uint32_t)SQE_CTL_RMA_ADDR_BIT;
+ 
+ 	if (sge->length <= CDMA_ATOMIC_LEN_8) {
+ 		memcpy((char *)wqe_ctl + SQE_ATOMIC_DATA_FIELD, &wr->cas.swap_data,
+@@ -413,7 +393,8 @@ static int cdma_u_fill_cas_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl, dma_jfs_wr_t *w
+ 	return 0;
+ }
+ 
+-static int cdma_u_fill_faa_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl, dma_jfs_wr_t *wr)
++static int cdma_u_fill_faa_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl,
++			       dma_jfs_wr_t *wr)
+ {
+ 	struct cdma_wqe_sge *sge;
+ 	dma_sge_t *sge_info;
+@@ -434,9 +415,11 @@ static int cdma_u_fill_faa_sqe(struct cdma_jfs_sqe_ctl *wqe_ctl, dma_jfs_wr_t *w
+ 	wqe_ctl->toid = sge_info->seg.tid;
+ 	wqe_ctl->token_en = sge_info->seg.token_value_valid;
+ 	wqe_ctl->rmt_token_value = sge_info->seg.token_value;
+-	wqe_ctl->rmt_addr_l_or_tid = sge_info->addr & (uint32_t)SQE_CTL_RMA_ADDR_BIT;
+-	wqe_ctl->rmt_addr_h_or_tval = (sge_info->addr >> (uint32_t)SQE_CTL_RMA_ADDR_OFFSET) &
+-								  (uint32_t)SQE_CTL_RMA_ADDR_BIT;
++	wqe_ctl->rmt_addr_l_or_tid =
++		sge_info->addr & (uint32_t)SQE_CTL_RMA_ADDR_BIT;
++	wqe_ctl->rmt_addr_h_or_tval =
++		(sge_info->addr >> (uint32_t)SQE_CTL_RMA_ADDR_OFFSET) &
++		(uint32_t)SQE_CTL_RMA_ADDR_BIT;
+ 
+ 	if (sge->length <= CDMA_ATOMIC_LEN_8) {
+ 		memcpy((char *)wqe_ctl + SQE_ATOMIC_DATA_FIELD, &wr->faa.operand,
+@@ -519,11 +502,38 @@ static uint32_t cdma_get_wqebb_cnt(dma_jfs_wr_t *wr,
+ 	sqe_ctl_len = cdma_get_ctl_len(wr->opcode);
+ 
+ 	normal_sge_num = cdma_get_normal_sge_num(wr->opcode, wqe_ctl);
+-	wqebb_cnt = cdma_sq_cal_wqebb_num(sqe_ctl_len, normal_sge_num, CDMA_JFS_WQEBB);
++	wqebb_cnt =
++		cdma_sq_cal_wqebb_num(sqe_ctl_len, normal_sge_num, CDMA_JFS_WQEBB);
+ 
+ 	return wqebb_cnt;
+ }
+ 
++static inline bool check_sq_overflow(struct cdma_u_jetty_queue *sq,
++				     uint32_t wqebb_cnt)
++{
++	return (sq->pi - sq->ci + wqebb_cnt) > sq->baseblk_cnt;
++}
++
++static int cdma_copy_to_sq(struct cdma_u_jetty_queue *sq, uint32_t wqebb_cnt,
++			   struct cdma_jfs_wqebb *tmp_sq)
++{
++	uint32_t remain = sq->baseblk_cnt - (sq->pi & sq->baseblk_mask);
++	uint32_t tail_cnt;
++	uint32_t head_cnt;
++
++	if (check_sq_overflow(sq, wqebb_cnt))
++		return -ENOMEM;
++
++	tail_cnt = remain > wqebb_cnt ? wqebb_cnt : remain;
++	head_cnt = wqebb_cnt - tail_cnt;
++
++	memcpy(sq->qbuf_curr, tmp_sq, tail_cnt * sizeof(*tmp_sq));
++
++	if (head_cnt)
++		memcpy(sq->qbuf, tmp_sq + tail_cnt, head_cnt * sizeof(*tmp_sq));
++
++	return 0;
++}
+ 
+ static int cdma_post_one_wr(struct cdma_u_context *cdma_ctx,
+ 			    struct cdma_u_jetty_queue *sq, dma_jfs_wr_t *wr,
+@@ -536,7 +546,8 @@ static int cdma_post_one_wr(struct cdma_u_context *cdma_ctx,
+ 
+ 	opcode = cdma_parse_jfs_opcode(wr->opcode);
+ 	if (opcode == CDMA_OPCODE_INVALID) {
+-		CDMA_LOG_ERR("cdma jfs parse invalid opcode = %u.\n", (uint8_t)wr->opcode);
++		CDMA_LOG_ERR("cdma jfs parse invalid opcode = %u.\n",
++			     (uint8_t)wr->opcode);
+ 		return -EINVAL;
+ 	}
+ 
+@@ -627,7 +638,8 @@ out:
+ 	return ret;
+ }
+ 
+-int cdma_u_post_jfs_wr(struct dma_jfs *jfs, dma_jfs_wr_t *wr, dma_jfs_wr_t **bad_wr)
++int cdma_u_post_jfs_wr(struct dma_jfs *jfs, dma_jfs_wr_t *wr,
++		       dma_jfs_wr_t **bad_wr)
+ {
+ 	struct cdma_u_context *cdma_ctx;
+ 	struct cdma_u_jfs *cdma_jfs;
+diff --git a/cdma_u_lib.c b/cdma_u_lib.c
+index b2a0f0d..637d399 100644
+--- a/cdma_u_lib.c
++++ b/cdma_u_lib.c
+@@ -133,6 +133,7 @@ struct dma_seg *dma_import_seg(struct dma_seg_cfg *cfg)
+ 		CDMA_LOG_ERR("import seg parameter is invalid.\n");
+ 		return NULL;
+ 	}
++
+ 	return cdma_import_seg(cfg);
+ }
+ 
+diff --git a/cdma_u_log.c b/cdma_u_log.c
+index 573cf1c..bbbba6f 100644
+--- a/cdma_u_log.c
++++ b/cdma_u_log.c
+@@ -61,7 +61,6 @@ enum cdma_log_level cdma_log_get_level(const char *level_string)
+ void cdma_getenv_log_level(void)
+ {
+ 	char *level_str = getenv(CDMA_LOG_ENV_STR);
+-
+ 	if (level_str == NULL)
+ 		return;
+ 
+@@ -71,7 +70,6 @@ void cdma_getenv_log_level(void)
+ 	}
+ 
+ 	enum cdma_log_level log_level = cdma_log_get_level(level_str);
+-
+ 	if (log_level != CDMA_VLOG_LEVEL_MAX) {
+ 		pthread_mutex_lock(&g_cdma_log_level.lock);
+ 		g_cdma_log_level.level = log_level;
+@@ -95,7 +93,8 @@ int cdma_vlog(const char *function, int line, enum cdma_log_level level,
+ 
+ 	ret = vsnprintf(logmsg, MAX_LOG_LEN, newformat, va);
+ 	if (ret == -1) {
+-		(void)printf("logmsg size exceeds MAX_LOG_LEN size :%d.\n", MAX_LOG_LEN);
++		(void)printf("logmsg size exceeds MAX_LOG_LEN size :%d.\n",
++			     MAX_LOG_LEN);
+ 		return ret;
+ 	}
+ 
+diff --git a/cdma_u_queue.c b/cdma_u_queue.c
+index 8b71b2a..f747c2f 100644
+--- a/cdma_u_queue.c
++++ b/cdma_u_queue.c
+@@ -36,8 +36,8 @@ static int cdma_u_cmd_create_queue(struct dma_context *ctx,
+ 
+ 	ret = ioctl(ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret) {
+-		CDMA_LOG_ERR("ioctl in create queue failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl in create queue, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 		return ret;
+ 	}
+ 
+@@ -67,8 +67,8 @@ static int cdma_u_cmd_delete_queue(struct cdma_u_queue *cdma_queue)
+ 
+ 	ret = ioctl(queue->ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret)
+-		CDMA_LOG_ERR("ioctl in delete queue failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl in delete queue, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 
+ 	return ret;
+ }
+diff --git a/cdma_u_segment.c b/cdma_u_segment.c
+index bfe9656..9d6748b 100644
+--- a/cdma_u_segment.c
++++ b/cdma_u_segment.c
+@@ -53,8 +53,8 @@ static int cdma_register_kernel_seg(struct dma_context *ctx,
+ 
+ 	ret = ioctl(ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+ 	if (ret) {
+-		CDMA_LOG_ERR("ioctl cdma register seg failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
++		CDMA_LOG_ERR("ioctl cdma register seg, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ 		return ret;
+ 	}
+ 
+@@ -116,10 +116,9 @@ static void cdma_unregister_kernel_seg(struct dma_context *ctx,
+ 	hdr.args_addr = (uint64_t)(&in_info);
+ 
+ 	ret = ioctl(ctx->dma_dev->fd, CDMA_SYNC, &hdr);
+-	if (ret) {
+-		CDMA_LOG_ERR("ioctl cdma unregister seg failed, ret = %d, errno = %d, cmd = %u.\n",
+-			     ret, errno, hdr.command);
+-	}
++	if (ret)
++		CDMA_LOG_ERR("ioctl cdma unregister seg, ret = %d %d, cmd = %u.\n", ret,
++			     errno, hdr.command);
+ }
+ 
+ void cdma_unregister_seg(struct dma_context *ctx, struct dma_seg *seg)
+diff --git a/cdma_u_types.h b/cdma_u_types.h
+index bf49851..e7117ee 100644
+--- a/cdma_u_types.h
++++ b/cdma_u_types.h
+@@ -33,19 +33,22 @@ typedef union dma_jfs_wr_flag {
+ 						 * 2: strong order
+ 						 * 3: reserve */ /* see cdma_order_type_t */
+ 		uint32_t comp_order : 1;	/* 0: There is no completion order with othwe WR.
+-						 * 1: Completion order with previous WR. 
++						 * 1: Completion order with previous WR.
+ 						 */
+ 		uint32_t fence : 1;		/* 0: There is not fence.
+-						 * 1: Fence with previous read and atomic WR 
++						 * 1: Fence with previous read and atomic WR
+ 						 */
+ 		uint32_t solicited_enable : 1;	/* 0: There is not solicited.
+-						 * 1: solicited. It will trigger an event on remote side 
++						 * 1: solicited.
++						 * It will trigger an event on remote side
+ 						 */
+-		uint32_t complete_enable : 1;	/* 0: Do not notify local process after the task is complete.
+-						 * 1: Notify local process after the task is completed. 
++		uint32_t complete_enable : 1;	/* 0: Do not notify local process after
++						 * the task is complete.
++						 * 1: Notify local process after
++						 * the task is completed.
+ 						 */
+ 		uint32_t inline_flag : 1;	/* 0: not inline.
+-						 * 1: inline data. 
++						 * 1: inline data.
+ 						 */
+ 		uint32_t reserved : 25;
+ 	} bs;
+@@ -210,5 +213,4 @@ struct cdma_u_queue {
+ 	uint64_t handle;
+ };
+ 
+-
+ #endif
+diff --git a/include/cdma_u_lib.h b/include/cdma_u_lib.h
+index d9e8750..ef3a342 100644
+--- a/include/cdma_u_lib.h
++++ b/include/cdma_u_lib.h
+@@ -120,7 +120,7 @@ typedef enum {
+ 	DMA_STATUS_INVAL,
+ } dma_status;
+ 
+-typedef enum{
++typedef enum {
+ 	DMA_AEQE_TYPE_JFC,
+ 	DMA_AEQE_TYPE_JFS,
+ 	DMA_AEQE_TYPE_INVALID,
+@@ -169,7 +169,8 @@ void dma_delete_context(struct dma_context *ctx);
+  * @cfg: DMA queue configuration information pointer;
+  * Return: DMA queue structure pointer
+  */
+-struct dma_queue *dma_alloc_queue(struct dma_context *ctx, struct queue_cfg *cfg);
++struct dma_queue *dma_alloc_queue(struct dma_context *ctx,
++				  struct queue_cfg *cfg);
+ 
+ /**
+  * dma_free_queue - Free DMA queue
+@@ -291,7 +292,8 @@ int dma_wait_queue(struct dma_queue *queue, uint32_t cr_cnt, int timeout,
+  * dma_wait_ae - Wait for asynchronous events
+  * @ctx: DMA context pointer;
+  * @aeqe: asynchronous event queue entity pointer;
+- * Return: operation result, 0 on 0 event success, 1 on 1 event success, others on failed
++ * Return: operation result, 0 on 0 event success, 1 on 1 event success, others
++ * on failed
+  */
+ int dma_wait_ae(struct dma_context *ctx, struct dma_aeqe *aeqe);
+ 
+-- 
+2.43.5
+
